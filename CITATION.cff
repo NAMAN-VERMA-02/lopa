@@ -1,0 +1,16 @@
+cff-version: 1.2.0
+message: "If you use lopa or its benchmark, please cite it like this."
+title: "lopa: finding, deciding and proving the erasure of one person's data in Postgres under Indian law"
+authors:
+  - family-names: Verma
+    given-names: Naman
+version: 0.1.0
+license: MIT
+repository-code: "https://github.com/NAMAN-VERMA-02/lopa"
+keywords:
+  - data erasure
+  - right to be forgotten
+  - DPDP Act
+  - foreign key discovery
+  - PII detection
+  - PostgreSQL

@@ -1,0 +1,59 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-10T00:00:00Z",
+  "title": "Design System: lopa",
+  "extensions": {
+    "colorMeta": {
+      "railway-blue": { "role": "primary", "displayName": "Railway Blue" },
+      "chart-paper": { "role": "neutral", "displayName": "Chart Paper" },
+      "ink": { "role": "neutral", "displayName": "Chart Ink" },
+      "status-delete": { "role": "status", "displayName": "Delete Brick" },
+      "status-scrub": { "role": "status", "displayName": "Scrub Ochre" },
+      "status-redact": { "role": "status", "displayName": "Redact Violet" },
+      "status-kept": { "role": "status", "displayName": "Kept Blue" },
+      "status-shared": { "role": "status", "displayName": "Shared Teal" },
+      "status-review": { "role": "status", "displayName": "Review Red" }
+    },
+    "typographyMeta": {
+      "data": { "displayName": "Data", "purpose": "Keys, counts, dates, hashes: anything compared down a column." },
+      "status-code": { "displayName": "Status code", "purpose": "The three-letter code inside each chart cell." }
+    },
+    "shadows": [],
+    "motion": [
+      { "name": "skeleton-shimmer", "value": "1.2s ease-out infinite", "purpose": "Loading rows only; off under prefers-reduced-motion." }
+    ],
+    "breakpoints": [
+      { "name": "panel-drops", "value": "1180px" },
+      { "name": "stacked", "value": "760px" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Chart cell",
+      "kind": "custom",
+      "refersTo": "chart-cell",
+      "description": "One row of the person's data: status code over the row key; selecting it shows the reason.",
+      "html": "<button class=\"ds-cell ds-kep\">KEP<i>#40</i></button> <button class=\"ds-cell ds-del\">DEL<i>#35</i></button>",
+      "css": ".ds-cell{min-width:52px;height:36px;border:1px solid #C8CEC2;background:#fff;font:600 11px/14px 'Overpass Mono',monospace;padding:2px 5px;text-align:left;border-radius:2px;color:#182033}.ds-cell i{display:block;font-style:normal;font-weight:400;font-size:11px;color:#555E70}.ds-kep{color:#1F3F82;background:#E7ECF7}.ds-del{color:#A33A2C}"
+    },
+    {
+      "name": "Primary button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "The main action on a screen.",
+      "html": "<button class=\"ds-btn\">Look up</button>",
+      "css": ".ds-btn{height:36px;border-radius:3px;border:1px solid #1F3F82;background:#1F3F82;color:#fff;font:600 14px Overpass,sans-serif;padding:0 16px}.ds-btn:hover{background:#18326A}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Reservation Chart",
+    "overview": "A person's data read the way a coach chart is read: every row numbered, every status in three letters, the reason one selection away. The world lends type, palette, density and the chart; controls stay standard.",
+    "keyCharacteristics": ["chart-paper ground and railway blue shell", "Overpass with tabular mono figures", "1px hairlines, no cards or shadows", "three-letter status codes"],
+    "rules": [
+      { "name": "The Three Letters Rule", "body": "Colour never carries a decision alone; every cell shows its code.", "section": "colors" },
+      { "name": "The Figures Rule", "body": "Anything compared down a column is set in tabular mono.", "section": "typography" }
+    ],
+    "dos": ["Show rule, date and verification next to every decision.", "Label generated demo data."],
+    "donts": ["Load nothing from another host.", "No modals, cards or decorative shadows."]
+  }
+}

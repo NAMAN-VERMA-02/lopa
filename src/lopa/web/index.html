@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>lopa</title>
+<link rel="stylesheet" href="app.css">
+<script src="app.js" defer></script>
+</head>
+<body>
+<header class="bar">
+  <span class="wordmark">lopa</span>
+  <nav class="tabs" role="tablist" aria-label="Sections">
+    <button class="tab" role="tab" id="t-database" aria-controls="v-database" data-view="database">Database</button>
+    <button class="tab" role="tab" id="t-person" aria-controls="v-person" data-view="person">Person</button>
+    <button class="tab" role="tab" id="t-plan" aria-controls="v-plan" data-view="plan">Plan</button>
+    <button class="tab" role="tab" id="t-receipts" aria-controls="v-receipts" data-view="receipts">Receipts</button>
+  </nav>
+  <span class="demo" id="demo" hidden>demo database: generated people, not real</span>
+  <span class="db" id="dbname"></span>
+</header>
+
+<div class="error" id="fatal" role="alert" hidden></div>
+
+<section class="view" id="v-database" role="tabpanel" aria-labelledby="t-database">
+  <div class="main" id="database"></div>
+</section>
+
+<section class="view" id="v-person" role="tabpanel" aria-labelledby="t-person">
+  <aside class="rail">
+    <form id="lookup" autocomplete="off" novalidate>
+      <h2>Find a person</h2>
+      <p class="small muted">Give any of these; lopa finds the rest of their identifiers in their own rows.</p>
+      <label for="f-email">Email</label><input id="f-email" name="email" type="email" spellcheck="false">
+      <label for="f-phone">Mobile</label><input id="f-phone" name="phone" inputmode="tel">
+      <label for="f-pan">PAN</label><input id="f-pan" name="pan" spellcheck="false">
+      <label for="f-aadhaar">Aadhaar</label><input id="f-aadhaar" name="aadhaar" inputmode="numeric">
+      <label for="f-id">Row id in the person table</label><input id="f-id" name="id" inputmode="numeric">
+      <div class="row actions">
+        <button class="btn" type="submit" id="find-btn">Look up</button>
+        <button class="btn secondary" type="button" id="plan-btn">Prepare plan</button>
+      </div>
+    </form>
+    <div id="person-side"></div>
+  </aside>
+  <div class="main" id="person"></div>
+  <aside class="panel" id="person-panel" aria-live="polite"></aside>
+</section>
+
+<section class="view" id="v-plan" role="tabpanel" aria-labelledby="t-plan">
+  <aside class="rail" id="plan-side"></aside>
+  <div class="main" id="plan"></div>
+  <aside class="panel" id="plan-panel" aria-live="polite"></aside>
+</section>
+
+<section class="view" id="v-receipts" role="tabpanel" aria-labelledby="t-receipts">
+  <div class="main" id="receipts"></div>
+  <aside class="panel" id="receipt-panel" aria-live="polite"></aside>
+</section>
+
+<div class="runbar" id="runbar" hidden>
+  <label for="confirm">Type ERASE to run this chart</label>
+  <input id="confirm" class="mono" autocomplete="off" spellcheck="false">
+  <button class="btn danger" id="run-btn" disabled>Run erasure</button>
+  <span class="sum" id="run-sum"></span>
+</div>
+</body>
+</html>

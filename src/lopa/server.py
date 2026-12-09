@@ -35,9 +35,10 @@ SUBJECT_FIELDS = ("email", "phone", "pan", "aadhaar", "id")
 class App:
     """State shared by request handlers: the scan, plans awaiting review, the token."""
 
-    def __init__(self, dsn: str, cfg: Config):
+    def __init__(self, dsn: str, cfg: Config, demo: bool = False):
         self.dsn = dsn
         self.cfg = cfg
+        self.demo = demo  # the page labels generated demo data as such
         self.token = secrets.token_urlsafe(24)
         self.lock = threading.Lock()
         self.analysis: Analysis | None = None
@@ -74,7 +75,7 @@ class App:
                   "source": l.source, "confidence": l.confidence, "containment": l.containment, "evidence": l.evidence,
                   "on_delete": l.on_delete} for l in a.graph.links]
         return {
-            "version": __version__, "database": self._db_label(),
+            "version": __version__, "database": self._db_label(), "demo": self.demo,
             "principal": a.catalog.tables[a.graph.principal].short if a.graph.principal else None,
             "tables": tables, "links": links, "warnings": a.graph.warnings,
             "rules": {"meta": rules.meta, "obligations": [self._obligation(o) for o in rules.obligations]},
@@ -106,6 +107,7 @@ class App:
         for o in doc["operations"]:
             o["table"] = short.get(o["table"], o["table"])
         doc.pop("snapshot", None)
+        doc["distance"] = {short[t]: d for t, d in res.distance.items() if t in res.rows}
         doc["citations"] = {o.id: self._obligation(o) for o in ctx.rules.obligations}
         return doc
 
@@ -237,14 +239,14 @@ class Handler(BaseHTTPRequestHandler):
         self._send(HTTPStatus.OK, res.read_bytes(), ctype)
 
 
-def make_server(dsn: str, cfg: Config, port: int = 8765) -> tuple[ThreadingHTTPServer, App]:
-    app = App(dsn, cfg)
+def make_server(dsn: str, cfg: Config, port: int = 8765, demo: bool = False) -> tuple[ThreadingHTTPServer, App]:
+    app = App(dsn, cfg, demo)
     handler = type("LopaHandler", (Handler,), {"app": app})
     return ThreadingHTTPServer(("127.0.0.1", port), handler), app
 
 
-def serve(dsn: str, cfg: Config, port: int = 8765, open_browser: bool = True) -> None:
-    httpd, app = make_server(dsn, cfg, port)
+def serve(dsn: str, cfg: Config, port: int = 8765, open_browser: bool = True, demo: bool = False) -> None:
+    httpd, app = make_server(dsn, cfg, port, demo)
     url = f"http://127.0.0.1:{httpd.server_address[1]}/#token={app.token}"
     print(f"lopa dashboard: {url}\n(the token is in the part after #, which the browser never sends to any server)")
     print("Press Ctrl+C to stop.")

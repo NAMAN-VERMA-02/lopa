@@ -222,14 +222,13 @@ def cmd_demo(args, cfg: Config) -> int:
         except KeyboardInterrupt:
             return 0
     from .server import serve
-    serve(dsn, cfg, port=args.port, open_browser=not args.no_browser)
+    serve(dsn, cfg, port=args.port, open_browser=not args.no_browser, demo=True)
     return 0
 
 
 def cmd_serve(args, cfg: Config) -> int:
     from .server import serve
-    dsn = args.dsn or _demo_dsn(args)
-    serve(dsn, cfg, port=args.port, open_browser=not args.no_browser)
+    serve(args.dsn, cfg, port=args.port, open_browser=not args.no_browser)
     return 0
 
 
@@ -308,10 +307,9 @@ def parser() -> argparse.ArgumentParser:
     p.add_argument("--port", type=int, default=8765)
     p.set_defaults(func=cmd_demo)
 
-    p = sub.add_parser("serve", help="open the dashboard (on the demo if no DSN is given)")
-    p.add_argument("dsn", nargs="?")
+    p = sub.add_parser("serve", help="open the dashboard on a database (for the demo, use lopa demo)")
+    p.add_argument("dsn")
     p.add_argument("--port", type=int, default=8765)
-    p.add_argument("--data")
     p.add_argument("--no-browser", action="store_true")
     p.set_defaults(func=cmd_serve)
 

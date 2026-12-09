@@ -214,6 +214,19 @@ def fetch_by_keys(
     if not keys:
         return out
     n = len(key_columns)
+    if n == 1 and table.primary_key == tuple(key_columns):
+        # Primary-key lookups compare in the column's own type so the index is used.
+        col = key_columns[0]
+        q = sql.SQL("SELECT {k}::text, {c} FROM {t} WHERE {k} = ANY(%s::{typ}[])").format(
+            k=sql.Identifier(col), c=sql.SQL(", ").join(map(sql.Identifier, columns)), t=ident(table.name),
+            typ=sql.SQL(table.columns[col].type))
+        wanted = {k[0]: k for k in keys}
+        items = list(wanted)
+        for i in range(0, len(items), 5000):
+            for row in conn.execute(q, [items[i : i + 5000]]).fetchall():
+                if row[0] in wanted:
+                    out[wanted[row[0]]] = tuple(row[1:])
+        return out
     by_text = {tuple(str(v) for v in k): k for k in keys}
     q = sql.SQL(
         "SELECT {k}, {c} FROM {t} WHERE ({kt}) IN (SELECT * FROM unnest({arrays}))"

@@ -21,6 +21,7 @@ Ownership rule (the part that decides what gets erased):
 
 from __future__ import annotations
 
+import re
 from collections import deque
 from dataclasses import dataclass, field
 
@@ -31,7 +32,7 @@ from psycopg.rows import dict_row
 from . import ids
 from .db import Catalog, Table, ident
 from .detect import Finding
-from .graph import Graph, Link
+from .graph import Graph, Link, co_principals
 
 BATCH = 5000
 SEARCHABLE = {"email", "in_mobile", "pan", "aadhaar", "upi", "passport", "voter_id"}
@@ -120,9 +121,11 @@ def key_select(kc: tuple[str, ...]) -> sql.Composable:
     )
 
 
-def distances(graph: Graph, principal: str) -> dict[str, int]:
-    dist = {principal: 0}
-    queue = deque([principal])
+def distances(graph: Graph, principal: str, also: list[str] | None = None) -> dict[str, int]:
+    """Shortest link-chain length from each table to the person table(s)."""
+    starts = [principal, *(also or [])]
+    dist = {t: 0 for t in starts}
+    queue = deque(starts)
     while queue:
         parent = queue.popleft()
         for link in graph.incoming(parent):
@@ -193,7 +196,8 @@ def resolve(
     if principal is None:
         raise ValueError("no principal table: pass one (e.g. --principal users)")
     principal = catalog.table(principal).name
-    dist = distances(graph, principal)
+    same_person = co_principals(graph, catalog, principal)
+    dist = distances(graph, principal, [l.parent for l in same_person])
     owners = owner_links_for(graph, dist)
     res = Resolution(subject, principal, {}, dist, owners)
 
@@ -204,6 +208,8 @@ def resolve(
     if not res.rows.get(principal):
         res.warnings.append("no row in the principal table matches this subject")
         return res
+    for link in same_person:
+        _add_same_person(conn, catalog, res, link)
     if len(res.rows[principal]) > 1:
         res.warnings.append(f"{len(res.rows[principal])} principal rows match; treating all as the same person")
 
@@ -225,8 +231,59 @@ def resolve(
     return res
 
 
-def _like_escape(value: str) -> str:
-    return value.replace("\\", "\\\\").replace("%", r"\%").replace("_", r"\_")
+_SEP = "[[:space:].()-]?"
+_ARE_SPECIAL = set(".^$*+?()[]{}|-" + chr(92))
+
+
+def prefilter(needles: dict[str, set[str]]) -> list[str]:
+    """LIKE patterns that every match of text_pattern must contain: the whole
+    value for emails and codes, the last three digits of a mobile (written 5-5,
+    3-3-4 or 4-3-3, its last three digits stay together) and the last four of an
+    Aadhaar (always 4-4-4). shortcut: a mobile written in groups of two
+    ("98 76 54 32 10") is missed by the text search; widen this if that shows up."""
+    out = set()
+    for kind, values in needles.items():
+        for v in values:
+            frag = v[-3:] if kind == "in_mobile" else v[-4:] if kind == "aadhaar" else v
+            out.add("%" + frag.replace("%", "").replace("_", "") + "%")
+    return sorted(out)
+
+
+def text_pattern(needles: dict[str, set[str]]) -> str:
+    """A Postgres regex (ARE) matching any of the identifiers inside free text.
+
+    Phone and Aadhaar digits may be split by spaces, dots, hyphens or brackets,
+    and a mobile may carry +91 or 0 in front; digits next to the match must not
+    be digits, so 98765432101 does not match 9876543210."""
+    parts = []
+    for kind, values in sorted(needles.items()):
+        for v in sorted(values):
+            if kind in ("in_mobile", "aadhaar"):
+                prefix = rf"(\+?91{_SEP}|0)?" if kind == "in_mobile" else ""
+                parts.append(rf"(?<![0-9]){prefix}{_SEP.join(v)}(?![0-9])")
+            else:
+                parts.append("".join("\\" + ch if ch in _ARE_SPECIAL else ch for ch in v))
+    return "|".join(parts)
+
+
+def _add_same_person(conn, catalog: Catalog, res: Resolution, link: Link) -> None:
+    """Rows of a second person table that the matched person row points at."""
+    keys = [k[0] for k in res.rows[res.principal] if len(k) == 1]
+    if not keys or len(link.columns) != 1:
+        return
+    ptable = catalog.tables[res.principal]
+    pk = key_columns(ptable)
+    if len(pk) != 1:
+        return
+    parent = catalog.tables[link.parent]
+    q = sql.SQL("SELECT DISTINCT p.{pk}::text FROM {child} c JOIN {parent} p ON p.{pcol} = c.{col} "
+                "WHERE c.{cpk}::text = ANY(%s)").format(
+        pk=sql.Identifier(key_columns(parent)[0]), child=ident(res.principal), parent=ident(parent.name),
+        pcol=sql.Identifier(link.parent_columns[0]), col=sql.Identifier(link.columns[0]), cpk=sql.Identifier(pk[0]))
+    for (value,) in conn.execute(q, [keys]).fetchall():
+        res.rows.setdefault(parent.name, {})[(value,)] = RowRef(
+            parent.name, (value,), key_columns(parent), "subject",
+            f"same person: {ptable.short}.{link.columns[0]} -> {parent.short}")
 
 
 def _index(rows: dict[tuple, RowRef]) -> dict[str, RowRef]:
@@ -342,40 +399,49 @@ def _mentions(conn, catalog: Catalog, findings: list[Finding], res: Resolution, 
                 if c.is_text or c.is_json:
                     targets.setdefault((t.name, c.name), "text")
 
+    by_table: dict[str, list[tuple[str, str]]] = {}
     for (table_name, col), mode in targets.items():
+        by_table.setdefault(table_name, []).append((col, mode))
+    pattern, likes = text_pattern(needles), prefilter(needles)
+    # One scan per table: every candidate column is tested in the same pass, and
+    # the select list says which columns matched.
+    for table_name, cols in by_table.items():
         table = catalog.tables[table_name]
-        c = sql.Identifier(col)
-        clauses, params = [], []
-        if mode.startswith("exact:"):
-            kind = mode.split(":", 1)[1]
-            values = sorted(needles[kind])
-            if kind == "email":
-                clauses.append(sql.SQL("lower({c}::text) = ANY(%s)").format(c=c))
-            elif kind in ("in_mobile", "aadhaar"):
-                width = 10 if kind == "in_mobile" else 12
-                clauses.append(sql.SQL("right(regexp_replace({c}::text, '[^0-9]', '', 'g'), %s) = ANY(%s)").format(c=c))
-                params.append(width)
-            elif kind == "upi":
-                clauses.append(sql.SQL("lower({c}::text) = ANY(%s)").format(c=c))
-            else:
-                clauses.append(sql.SQL("upper({c}::text) = ANY(%s)").format(c=c))
-            params.append(values)
-        else:
-            for kind, values in needles.items():
-                for value in sorted(values):
-                    if kind in ("in_mobile", "aadhaar"):
-                        clauses.append(sql.SQL("regexp_replace({c}::text, '[^0-9]', '', 'g') LIKE %s").format(c=c))
-                    else:
-                        clauses.append(sql.SQL("{c}::text ILIKE %s").format(c=c))
-                    params.append("%" + _like_escape(value) + "%")
+        conds, params = [], []
+        for col, mode in cols:
+            cond, p = _condition(col, mode, needles, pattern, likes)
+            conds.append(cond)
+            params.extend(p)
         kc = key_columns(table)
-        q = sql.SQL("SELECT {k} FROM {t} WHERE {w} LIMIT 100000").format(
-            k=key_select(kc), t=ident(table_name), w=sql.SQL(" OR ").join(clauses)
-        )
-        for row in conn.execute(q, params).fetchall():
-            key = tuple(row)
+        flags = sql.SQL(", ").join(sql.SQL("({c}) AS {a}").format(c=cond, a=sql.Identifier(f"__m{i}"))
+                                   for i, cond in enumerate(conds))
+        q = sql.SQL("SELECT {k}, {flags} FROM {t} WHERE {w} LIMIT 100000").format(
+            k=key_select(kc), flags=flags, t=ident(table_name), w=sql.SQL(" OR ").join(conds))
+        with conn.cursor(row_factory=dict_row) as cur:
+            rows = cur.execute(q, params + params).fetchall()
+        for row in rows:
+            key = tuple(row[f"__k{i}"] for i in range(len(kc)))
+            matched = [col for i, (col, _) in enumerate(cols) if row[f"__m{i}"]]
             existing = res.rows.setdefault(table_name, {}).get(key)
             if existing is None:
-                existing = RowRef(table_name, key, kc, "mention", f"copy of identifier in {col}")
+                existing = RowRef(table_name, key, kc, "mention", f"copy of identifier in {', '.join(matched)}")
                 res.rows[table_name][key] = existing
-            existing.columns.add(col)
+            existing.columns.update(matched)
+
+
+def _condition(col: str, mode: str, needles: dict[str, set[str]], pattern: str, likes: list[str]):
+    c = sql.Identifier(col)
+    # Identifiers are ASCII, so the "C" collation folds case correctly and is several
+    # times faster than a locale collation. CASE makes Postgres run the cheap
+    # substring test first; with AND it may reorder and run the regex on every row.
+    t = sql.SQL('({c}::text COLLATE "C")').format(c=c)
+    if mode == "text":
+        return sql.SQL("CASE WHEN {t} ILIKE ANY(%s) THEN {t} ~* %s ELSE false END").format(t=t), [likes, pattern]
+    kind = mode.split(":", 1)[1]
+    values = sorted(needles[kind])
+    if kind in ("email", "upi"):
+        return sql.SQL("lower({t}) = ANY(%s)").format(t=t), [values]
+    if kind in ("in_mobile", "aadhaar"):
+        width = 10 if kind == "in_mobile" else 12
+        return sql.SQL("right(regexp_replace({c}::text, '[^0-9]', '', 'g'), %s) = ANY(%s)").format(c=c), [width, values]
+    return sql.SQL("upper({c}::text) = ANY(%s)").format(c=c), [values]

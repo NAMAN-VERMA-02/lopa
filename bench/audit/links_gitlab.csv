@@ -7,7 +7,7 @@ public.backup_finding_evidences,project_id,public.projects,yes
 public.vulnerability_reads,cluster_agent_id,public.cluster_agents,
 public.backup_vulnerability_user_mentions,vulnerability_id,public.vulnerabilities,yes
 public.p_ci_pipeline_processing_data,project_id,public.projects,yes
-public.approval_group_rules_protected_branches,group_id,public.approval_group_rules_groups,yes
+public.approval_group_rules_protected_branches,group_id,public.approval_group_rules_groups,no
 public.vulnerability_feedback,merge_request_id,public.merge_requests,yes
 public.dast_profiles,project_id,public.projects,yes
 public.analytics_cycle_analytics_issue_stage_events,author_id,public.users,yes
@@ -19,7 +19,7 @@ public.duo_workflows_workflow_notes,workflow_id,public.duo_workflows_workflow_wo
 public.backup_vulnerability_severity_overrides,vulnerability_id,public.vulnerabilities,yes
 public.vulnerability_statistics,security_project_tracked_context_id,public.security_project_tracked_contexts,yes
 public.project_states,project_id,public.projects,yes
-public.approval_group_rules_users,group_id,public.approval_group_rules_groups,yes
+public.approval_group_rules_users,group_id,public.approval_group_rules_groups,no
 public.ci_daily_build_group_report_results,project_id,public.projects,yes
 public.dast_site_tokens,project_id,public.projects,yes
 public.artifact_registry_namespace_mappings,ar_namespace_id,public.namespaces,no

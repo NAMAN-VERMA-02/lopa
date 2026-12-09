@@ -21,6 +21,7 @@ import random
 from datetime import date, datetime, timedelta, timezone
 
 import psycopg
+import psycopg.conninfo
 
 from . import ids
 
@@ -445,5 +446,5 @@ def create_database(admin_dsn: str, name: str) -> str:
     with psycopg.connect(admin_dsn, autocommit=True) as c:
         c.execute(f'DROP DATABASE IF EXISTS "{name}" WITH (FORCE)')
         c.execute(f'CREATE DATABASE "{name}"')
-    base, _, _ = admin_dsn.rpartition("/")
-    return f"{base}/{name}"
+    # Works for TCP URLs and for Unix-socket ones (pgserver on Linux uses ?host=/tmp/...).
+    return psycopg.conninfo.make_conninfo(admin_dsn, dbname=name)

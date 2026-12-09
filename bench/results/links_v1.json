@@ -1,0 +1,393 @@
+{
+  "benchmark": "links",
+  "lopa_version": "0.1.0",
+  "python": "3.12.10",
+  "machine": "Windows AMD64",
+  "apps": {
+    "mastodon": {
+      "repo": "mastodon/mastodon",
+      "commit": "c89a650f2d2fd306b3ab5778fbd959a78a02530d",
+      "file": "db/schema.rb",
+      "sha256": "5cc39e4f04fc404da5889f5434d50b2ce6362f50207a440018b2df376ef92659",
+      "license": "AGPL-3.0",
+      "load": {
+        "ok": 288,
+        "failed": 0,
+        "errors": {}
+      },
+      "parse": {
+        "tables": 123,
+        "columns": 957,
+        "foreign_keys": 165,
+        "skipped_foreign_keys": 0
+      },
+      "tables": 123,
+      "columns": 1077,
+      "id_columns": 180,
+      "id_columns_with_declared_fk": 161,
+      "declared_fks": 165,
+      "inferred": 160,
+      "inferred_matching_declared": 151,
+      "recall_of_declared": 0.9152,
+      "inferred_not_declared": 9,
+      "polymorphic_pairs": 4,
+      "principal": "public.users",
+      "tables_reaching_principal_declared_only": 18,
+      "tables_reaching_principal_with_inferred": 18,
+      "personal_data_columns_by_name": 25,
+      "missed_declared_sample": [
+        "public.account_summaries.account_id -> public.accounts",
+        "public.custom_emoji_categories.featured_emoji_id -> public.custom_emojis",
+        "public.global_follow_recommendations.account_id -> public.accounts",
+        "public.oauth_access_grants.application_id -> public.oauth_applications",
+        "public.oauth_access_tokens.application_id -> public.oauth_applications",
+        "public.oauth_applications.owner_id -> public.users",
+        "public.reports.application_id -> public.oauth_applications",
+        "public.session_activations.access_token_id -> public.oauth_access_tokens"
+      ],
+      "audit_labels": 0,
+      "audit_precision_of_hidden": null
+    },
+    "chatwoot": {
+      "repo": "chatwoot/chatwoot",
+      "commit": "829c3ab282079c11c92f4d2da75c750f42e3d855",
+      "file": "db/schema.rb",
+      "sha256": "ee7b8c81e0a62591442edc0ef3bd2d6d871dd1145d22adaa02d8fb9b12a68875",
+      "license": "MIT (ee/ excluded)",
+      "load": {
+        "ok": 135,
+        "failed": 0,
+        "errors": {}
+      },
+      "parse": {
+        "tables": 114,
+        "columns": 1176,
+        "foreign_keys": 21,
+        "skipped_foreign_keys": 0
+      },
+      "tables": 114,
+      "columns": 1289,
+      "id_columns": 273,
+      "id_columns_with_declared_fk": 21,
+      "declared_fks": 21,
+      "inferred": 207,
+      "inferred_matching_declared": 16,
+      "recall_of_declared": 0.7619,
+      "inferred_not_declared": 191,
+      "polymorphic_pairs": 21,
+      "principal": "public.accounts",
+      "tables_reaching_principal_declared_only": 9,
+      "tables_reaching_principal_with_inferred": 99,
+      "personal_data_columns_by_name": 53,
+      "missed_declared_sample": [
+        "public.active_storage_attachments.blob_id -> public.active_storage_blobs",
+        "public.active_storage_variant_records.blob_id -> public.active_storage_blobs",
+        "public.conversation_monitor_evaluations.monitor_id -> public.conversation_monitors",
+        "public.conversation_monitor_scans.monitor_id -> public.conversation_monitors",
+        "public.data_exports.initiated_by_id -> public.users"
+      ],
+      "audit_labels": 0,
+      "audit_precision_of_hidden": null
+    },
+    "forem": {
+      "repo": "forem/forem",
+      "commit": "c55600f2c57eef6760014ddc914abddb0bea4723",
+      "file": "db/schema.rb",
+      "sha256": "7bff05b4d8d2d5a7baab90e32438b64a283f4887e51563d2bda7f038b4cbf5f9",
+      "license": "AGPL-3.0",
+      "load": {
+        "ok": 277,
+        "failed": 0,
+        "errors": {}
+      },
+      "parse": {
+        "tables": 135,
+        "columns": 1466,
+        "foreign_keys": 142,
+        "skipped_foreign_keys": 0
+      },
+      "tables": 135,
+      "columns": 1600,
+      "id_columns": 210,
+      "id_columns_with_declared_fk": 142,
+      "declared_fks": 142,
+      "inferred": 165,
+      "inferred_matching_declared": 132,
+      "recall_of_declared": 0.9296,
+      "inferred_not_declared": 33,
+      "polymorphic_pairs": 28,
+      "principal": "public.users",
+      "tables_reaching_principal_declared_only": 75,
+      "tables_reaching_principal_with_inferred": 80,
+      "personal_data_columns_by_name": 46,
+      "missed_declared_sample": [
+        "public.ahoy_events.visit_id -> public.ahoy_visits",
+        "public.ahoy_messages.user_id -> public.users",
+        "public.badge_achievements.rewarder_id -> public.users",
+        "public.banished_users.banished_by_id -> public.users",
+        "public.feedback_messages.affected_id -> public.users",
+        "public.feedback_messages.offender_id -> public.users",
+        "public.flag_appeals.resolved_by_id -> public.users",
+        "public.user_blocks.blocked_id -> public.users"
+      ],
+      "audit_labels": 0,
+      "audit_precision_of_hidden": null
+    },
+    "lobsters": {
+      "repo": "lobsters/lobsters",
+      "commit": "1f98e711ff34fa43a1388014c2a4b6d0aec0560d",
+      "file": "db/schema.rb",
+      "sha256": "3edd6cecad818e9d50b1f73c66362baaeb5df0e7588f31c22c87aacbbb03666e",
+      "license": "BSD-3-Clause",
+      "load": {
+        "ok": 111,
+        "failed": 0,
+        "errors": {}
+      },
+      "parse": {
+        "tables": 43,
+        "columns": 313,
+        "foreign_keys": 68,
+        "skipped_foreign_keys": 0
+      },
+      "tables": 43,
+      "columns": 356,
+      "id_columns": 83,
+      "id_columns_with_declared_fk": 68,
+      "declared_fks": 68,
+      "inferred": 66,
+      "inferred_matching_declared": 65,
+      "recall_of_declared": 0.9559,
+      "inferred_not_declared": 1,
+      "polymorphic_pairs": 5,
+      "principal": "public.users",
+      "tables_reaching_principal_declared_only": 26,
+      "tables_reaching_principal_with_inferred": 27,
+      "personal_data_columns_by_name": 30,
+      "missed_declared_sample": [
+        "public.active_storage_attachments.blob_id -> public.active_storage_blobs",
+        "public.active_storage_variant_records.blob_id -> public.active_storage_blobs",
+        "public.topics.headline_id -> public.stories"
+      ],
+      "audit_labels": 0,
+      "audit_precision_of_hidden": null
+    },
+    "loomio": {
+      "repo": "loomio/loomio",
+      "commit": "3a3c2bb70baa89a79af7f7fdda4e36919affbcc2",
+      "file": "db/schema.rb",
+      "sha256": "61e13e4a23fc2f18e74eac36dd0c341c6e0b6f79bb312266c77d394076afbf4a",
+      "license": "AGPL-3.0",
+      "load": {
+        "ok": 147,
+        "failed": 0,
+        "errors": {}
+      },
+      "parse": {
+        "tables": 79,
+        "columns": 858,
+        "foreign_keys": 68,
+        "skipped_foreign_keys": 2
+      },
+      "tables": 79,
+      "columns": 934,
+      "id_columns": 145,
+      "id_columns_with_declared_fk": 67,
+      "declared_fks": 68,
+      "inferred": 87,
+      "inferred_matching_declared": 51,
+      "recall_of_declared": 0.75,
+      "inferred_not_declared": 36,
+      "polymorphic_pairs": 13,
+      "principal": "public.users",
+      "tables_reaching_principal_declared_only": 24,
+      "tables_reaching_principal_with_inferred": 52,
+      "personal_data_columns_by_name": 30,
+      "missed_declared_sample": [
+        "public.active_storage_attachments.blob_id -> public.active_storage_blobs",
+        "public.active_storage_variant_records.blob_id -> public.active_storage_blobs",
+        "public.anonymous_poll_voters.voter_id -> public.users",
+        "public.email_suppressions.cleared_by_id -> public.users",
+        "public.legacy_anonymous_vote_reasons.anonymous_ballot_id -> public.anonymous_ballots",
+        "public.pending_emails.inbound_email_id -> public.action_mailbox_inbound_emails",
+        "public.solid_queue_batch_executions.batch_id -> public.solid_queue_batches",
+        "public.solid_queue_batch_executions.job_id -> public.solid_queue_jobs"
+      ],
+      "audit_labels": 0,
+      "audit_precision_of_hidden": null
+    },
+    "openfoodnetwork": {
+      "repo": "openfoodfoundation/openfoodnetwork",
+      "commit": "36270ad56d6bfea871543a8016ee60d621736e02",
+      "file": "db/schema.rb",
+      "sha256": "467b9e16d5adca2961417d0af1a85f888461397bcaea449eb820c5d0c152c4de",
+      "license": "AGPL-3.0",
+      "load": {
+        "ok": 211,
+        "failed": 0,
+        "errors": {}
+      },
+      "parse": {
+        "tables": 93,
+        "columns": 717,
+        "foreign_keys": 118,
+        "skipped_foreign_keys": 0
+      },
+      "tables": 93,
+      "columns": 804,
+      "id_columns": 164,
+      "id_columns_with_declared_fk": 116,
+      "declared_fks": 118,
+      "inferred": 55,
+      "inferred_matching_declared": 30,
+      "recall_of_declared": 0.2542,
+      "inferred_not_declared": 25,
+      "polymorphic_pairs": 15,
+      "principal": "public.customers",
+      "tables_reaching_principal_declared_only": 11,
+      "tables_reaching_principal_with_inferred": 51,
+      "personal_data_columns_by_name": 46,
+      "missed_declared_sample": [
+        "public.active_storage_attachments.blob_id -> public.active_storage_blobs",
+        "public.active_storage_variant_records.blob_id -> public.active_storage_blobs",
+        "public.adjustment_metadata.adjustment_id -> public.spree_adjustments",
+        "public.customer_account_transactions.created_by_id -> public.spree_users",
+        "public.customer_account_transactions.payment_id -> public.spree_payments",
+        "public.customers.bill_address_id -> public.spree_addresses",
+        "public.customers.ship_address_id -> public.spree_addresses",
+        "public.customers.user_id -> public.spree_users"
+      ],
+      "audit_labels": 0,
+      "audit_precision_of_hidden": null
+    },
+    "consul": {
+      "repo": "consuldemocracy/consuldemocracy",
+      "commit": "8359a1754c63c58702f01704bb266f377e328e8a",
+      "file": "db/schema.rb",
+      "sha256": "bdd366e47e983e3e5c53a6a6385a9f80157bd4a19c134efd4fd21c37cb18e266",
+      "license": "AGPL-3.0",
+      "load": {
+        "ok": 188,
+        "failed": 0,
+        "errors": {}
+      },
+      "parse": {
+        "tables": 136,
+        "columns": 1037,
+        "foreign_keys": 52,
+        "skipped_foreign_keys": 0
+      },
+      "tables": 136,
+      "columns": 1173,
+      "id_columns": 195,
+      "id_columns_with_declared_fk": 52,
+      "declared_fks": 52,
+      "inferred": 119,
+      "inferred_matching_declared": 38,
+      "recall_of_declared": 0.7308,
+      "inferred_not_declared": 81,
+      "polymorphic_pairs": 31,
+      "principal": "public.users",
+      "tables_reaching_principal_declared_only": 23,
+      "tables_reaching_principal_with_inferred": 64,
+      "personal_data_columns_by_name": 40,
+      "missed_declared_sample": [
+        "public.active_storage_attachments.blob_id -> public.active_storage_blobs",
+        "public.active_storage_variant_records.blob_id -> public.active_storage_blobs",
+        "public.dashboard_executed_actions.action_id -> public.dashboard_actions",
+        "public.poll_answers.option_id -> public.poll_question_answers",
+        "public.poll_answers.question_id -> public.poll_questions",
+        "public.poll_officer_assignments.booth_assignment_id -> public.poll_booth_assignments",
+        "public.poll_partial_results.booth_assignment_id -> public.poll_booth_assignments",
+        "public.poll_partial_results.officer_assignment_id -> public.poll_officer_assignments"
+      ],
+      "audit_labels": 0,
+      "audit_precision_of_hidden": null
+    },
+    "discourse": {
+      "repo": "discourse/discourse",
+      "commit": "64ba4d20148d67e76f0164f70d61de892d797782",
+      "file": "db/structure.sql",
+      "sha256": "2cfcb970ba172451f628d7f5214ba941db1469027bf04d6b65f353693010ce09",
+      "license": "GPL-2.0",
+      "load": {
+        "ok": 1199,
+        "failed": 7,
+        "errors": {
+          "type ": 4,
+          "extension ": 3
+        }
+      },
+      "parse": {},
+      "tables": 404,
+      "columns": 3787,
+      "id_columns": 765,
+      "id_columns_with_declared_fk": 35,
+      "declared_fks": 35,
+      "inferred": 598,
+      "inferred_matching_declared": 31,
+      "recall_of_declared": 0.8857,
+      "inferred_not_declared": 567,
+      "polymorphic_pairs": 16,
+      "principal": "public.users",
+      "tables_reaching_principal_declared_only": 4,
+      "tables_reaching_principal_with_inferred": 295,
+      "personal_data_columns_by_name": 63,
+      "missed_declared_sample": [
+        "public.discourse_kanban_cards.board_id -> public.discourse_kanban_boards",
+        "public.discourse_kanban_cards.column_id -> public.discourse_kanban_columns",
+        "public.discourse_kanban_columns.board_id -> public.discourse_kanban_boards",
+        "public.live_room_memberships.room_id -> public.live_rooms"
+      ],
+      "audit_labels": 0,
+      "audit_precision_of_hidden": null
+    },
+    "gitlab": {
+      "repo": "gitlabhq/gitlabhq",
+      "commit": "d7b9a6176ab4e279465ba3ee09922cde2b74de47",
+      "file": "db/structure.sql",
+      "sha256": "28d2c4b432cb0ff926ed99da13c981a7a99be5ac081ff9928bb69d61749e1ebb",
+      "license": "MIT (ee/ excluded)",
+      "load": {
+        "ok": 6054,
+        "failed": 173,
+        "errors": {
+          "relation ": 137,
+          "there is no unique constraint matching given keys for refere": 27,
+          "function gen_random_uuid_v7() does not exist": 5,
+          "extension ": 2,
+          "data type bigint has no default operator class for access me": 2
+        }
+      },
+      "parse": {},
+      "tables": 1095,
+      "columns": 11154,
+      "id_columns": 2438,
+      "id_columns_with_declared_fk": 1604,
+      "declared_fks": 1704,
+      "inferred": 1617,
+      "inferred_matching_declared": 1165,
+      "recall_of_declared": 0.6837,
+      "inferred_not_declared": 452,
+      "polymorphic_pairs": 25,
+      "principal": "public.users",
+      "tables_reaching_principal_declared_only": 397,
+      "tables_reaching_principal_with_inferred": 958,
+      "personal_data_columns_by_name": 139,
+      "missed_declared_sample": [
+        "public.abuse_reports.resolved_by_id -> public.users",
+        "public.agent_activity_events.agent_id -> public.cluster_agents",
+        "public.agent_activity_events.agent_token_id -> public.cluster_agent_tokens",
+        "public.agent_group_authorizations.agent_id -> public.cluster_agents",
+        "public.agent_group_authorizations.group_id -> public.namespaces",
+        "public.agent_organization_authorizations.agent_id -> public.cluster_agents",
+        "public.agent_project_authorizations.agent_id -> public.cluster_agents",
+        "public.agent_user_access_group_authorizations.agent_id -> public.cluster_agents"
+      ],
+      "audit_labels": 0,
+      "audit_precision_of_hidden": null
+    }
+  },
+  "pooled_recall_of_declared": 0.7075,
+  "note": "Schemas only, no data: links are inferred from names, so value checks are not used here. Inferred links that are not declared are unlabeled until bench/audit/*.csv is filled in by a person."
+}

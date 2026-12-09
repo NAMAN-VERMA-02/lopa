@@ -1,0 +1,215 @@
+{
+  "benchmark": "ids",
+  "lopa_version": "0.1.0",
+  "python": "3.12.10",
+  "machine": "Windows AMD64",
+  "n_values": 7500,
+  "seed": 2026,
+  "lopa": {
+    "aadhaar": {
+      "tp": 500,
+      "fp": 0,
+      "fn": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    },
+    "email": {
+      "tp": 500,
+      "fp": 0,
+      "fn": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    },
+    "gstin": {
+      "tp": 500,
+      "fp": 0,
+      "fn": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    },
+    "in_mobile": {
+      "tp": 500,
+      "fp": 101,
+      "fn": 0,
+      "precision": 0.8319,
+      "recall": 1.0,
+      "f1": 0.9083
+    },
+    "pan": {
+      "tp": 500,
+      "fp": 0,
+      "fn": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    },
+    "passport": {
+      "tp": 500,
+      "fp": 0,
+      "fn": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    },
+    "upi": {
+      "tp": 500,
+      "fp": 0,
+      "fn": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    },
+    "vehicle_reg": {
+      "tp": 500,
+      "fp": 0,
+      "fn": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    },
+    "voter_id": {
+      "tp": 500,
+      "fp": 0,
+      "fn": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    }
+  },
+  "presidio_version": "2.2.366",
+  "presidio_score_above_0.0": {
+    "aadhaar": {
+      "tp": 500,
+      "fp": 0,
+      "fn": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    },
+    "pan": {
+      "tp": 500,
+      "fp": 1500,
+      "fn": 0,
+      "precision": 0.25,
+      "recall": 1.0,
+      "f1": 0.4
+    },
+    "gstin": {
+      "tp": 500,
+      "fp": 500,
+      "fn": 0,
+      "precision": 0.5,
+      "recall": 1.0,
+      "f1": 0.6667
+    },
+    "in_mobile": {
+      "tp": 500,
+      "fp": 470,
+      "fn": 0,
+      "precision": 0.5155,
+      "recall": 1.0,
+      "f1": 0.6803
+    },
+    "email": {
+      "tp": 500,
+      "fp": 0,
+      "fn": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    },
+    "passport": {
+      "tp": 500,
+      "fp": 0,
+      "fn": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    },
+    "voter_id": {
+      "tp": 500,
+      "fp": 0,
+      "fn": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    },
+    "vehicle_reg": {
+      "tp": 500,
+      "fp": 0,
+      "fn": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    }
+  },
+  "presidio_score_above_0.5": {
+    "aadhaar": {
+      "tp": 500,
+      "fp": 0,
+      "fn": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    },
+    "pan": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 500,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "gstin": {
+      "tp": 500,
+      "fp": 500,
+      "fn": 0,
+      "precision": 0.5,
+      "recall": 1.0,
+      "f1": 0.6667
+    },
+    "in_mobile": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 500,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "email": {
+      "tp": 500,
+      "fp": 0,
+      "fn": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    },
+    "passport": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 500,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "voter_id": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 500,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "vehicle_reg": {
+      "tp": 329,
+      "fp": 0,
+      "fn": 171,
+      "precision": 1.0,
+      "recall": 0.658,
+      "f1": 0.7937
+    }
+  }
+}

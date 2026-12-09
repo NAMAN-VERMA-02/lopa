@@ -322,6 +322,10 @@ def parser() -> argparse.ArgumentParser:
 
 
 def main(argv: list[str] | None = None) -> int:
+    argv = sys.argv[1:] if argv is None else argv
+    if argv[:1] == ["bench"]:  # argparse cannot pass "--flag" through a REMAINDER positional
+        from . import bench
+        return bench.main(argv[1:])
     args = parser().parse_args(argv)
     try:
         cfg = Config.load(args.config)

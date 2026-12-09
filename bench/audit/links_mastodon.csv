@@ -1,0 +1,10 @@
+table,column,points_at,label
+public.session_activations,web_push_subscription_id,public.web_push_subscriptions,
+public.annual_report_statuses_per_account_counts,account_id,public.accounts,
+public.conversations,parent_account_id,public.accounts,
+public.statuses,poll_id,public.polls,
+public.account_conversations,last_status_id,public.statuses,
+public.conversations,parent_status_id,public.statuses,
+public.statuses,conversation_id,public.conversations,
+public.status_edits,quote_id,public.quotes,
+public.admin_action_logs,moderation_subscription_id,public.moderation_subscriptions,

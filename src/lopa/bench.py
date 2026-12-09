@@ -464,7 +464,7 @@ def summary() -> str:
         for k, v in ids_r["lopa"].items():
             p = pres.get(k)
             lines.append(f"| {k} | {v['precision']:.3f} | {v['recall']:.3f} | "
-                         f"{p['precision'] if p else '-'} | {p['recall'] if p else '-'} |")
+                         f"{format(p['precision'], '.3f') if p else '-'} | {format(p['recall'], '.3f') if p else '-'} |")
         lines.append("")
     links_r = load("links")
     if links_r:
@@ -474,7 +474,7 @@ def summary() -> str:
                   "|---|---|---|---|---|---|---|---|"]
         for name, a in links_r["apps"].items():
             cov = a["id_columns_with_declared_fk"] / a["id_columns"] if a["id_columns"] else 0
-            lines.append(f"| {name}{' (held out)' if a['split'] == 'heldout' else ''} | {a['tables']} | {a['declared_fks']} | {cov:.0%} | {a['recall_of_declared']:.1%} | "
+            lines.append(f"| {name}{' (held out)' if a['split'] == 'heldout' else ''} | {a['tables']} | {a['declared_fks']} | {cov:.0%} | {'none declared' if a['recall_of_declared'] is None else format(a['recall_of_declared'], '.1%')} | "
                          f"{a['inferred_not_declared']} | {a['polymorphic_pairs']} | "
                          f"{a['tables_reaching_principal_declared_only']} -> {a['tables_reaching_principal_with_inferred']} |")
         pr = links_r["pooled_recall_of_declared"]

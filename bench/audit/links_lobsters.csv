@@ -1,0 +1,3 @@
+table,column,points_at,label
+public.stories,twitter_id,public.users,
+public.action_mailbox_inbound_emails,message_id,public.messages,

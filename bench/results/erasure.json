@@ -1,0 +1,36 @@
+{
+  "benchmark": "erasure",
+  "lopa_version": "0.1.0",
+  "python": "3.12.10",
+  "machine": "Windows AMD64",
+  "users": 1000,
+  "subjects": 30,
+  "seed": 2026,
+  "today": "2026-12-09",
+  "strategies": {
+    "declared_cascade": {
+      "failed_erasures": 0,
+      "copies_left_outside_record_tables": 79,
+      "copies_left_in_record_tables": 123,
+      "other_peoples_rows_destroyed": 266,
+      "tax_and_company_records_destroyed": 0,
+      "median_seconds_per_person": 0.1272
+    },
+    "anonymize_account": {
+      "failed_erasures": 0,
+      "copies_left_outside_record_tables": 156,
+      "copies_left_in_record_tables": 123,
+      "other_peoples_rows_destroyed": 0,
+      "tax_and_company_records_destroyed": 0,
+      "median_seconds_per_person": 0.0853
+    },
+    "lopa": {
+      "failed_erasures": 0,
+      "copies_left_outside_record_tables": 0,
+      "copies_left_in_record_tables": 96,
+      "other_peoples_rows_destroyed": 0,
+      "tax_and_company_records_destroyed": 0,
+      "median_seconds_per_person": 1.4868
+    }
+  }
+}

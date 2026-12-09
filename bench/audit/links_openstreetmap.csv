@@ -1,0 +1,2 @@
+table,column,points_at,label
+public.noticed_notifications,event_id,public.noticed_events,

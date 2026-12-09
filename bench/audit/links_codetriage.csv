@@ -1,0 +1,12 @@
+table,column,points_at,label
+public.doc_comments,doc_class_id,public.doc_classes,
+public.doc_assignments,repo_id,public.repos,
+public.doc_comments,doc_method_id,public.doc_methods,
+public.doc_assignments,doc_class_id,public.doc_classes,
+public.doc_methods,repo_id,public.repos,
+public.doc_classes,repo_id,public.repos,
+public.issue_assignments,issue_id,public.issues,
+public.issue_assignments,repo_subscription_id,public.repo_subscriptions,
+public.doc_assignments,repo_subscription_id,public.repo_subscriptions,
+public.issues,repo_id,public.repos,
+public.doc_assignments,doc_method_id,public.doc_methods,

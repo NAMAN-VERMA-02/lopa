@@ -1,0 +1,32 @@
+{
+  "benchmark": "scale",
+  "lopa_version": "0.1.0",
+  "python": "3.12.10",
+  "machine": "Windows AMD64",
+  "runs": [
+    {
+      "users": 2000,
+      "rows": 42992,
+      "generate_s": 10.5,
+      "scan_s": 2.52,
+      "resolve_p50_s": 0.224,
+      "resolve_p95_s": 0.295,
+      "plan_p50_s": 0.481,
+      "plan_p95_s": 0.778,
+      "erase_p50_s": 1.572,
+      "subjects": 30
+    },
+    {
+      "users": 20000,
+      "rows": 431439,
+      "generate_s": 79.4,
+      "scan_s": 16.95,
+      "resolve_p50_s": 2.038,
+      "resolve_p95_s": 3.128,
+      "plan_p50_s": 5.442,
+      "plan_p95_s": 7.828,
+      "erase_p50_s": 10.087,
+      "subjects": 30
+    }
+  ]
+}

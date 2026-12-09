@@ -1,0 +1,12 @@
+table,column,points_at,label
+public.messages,provider_id,public.users,
+public.import_mappings,import_id,public.imports,
+public.mobile_devices,oauth_application_id,public.oauth_applications,
+public.categories,parent_id,public.categories,
+public.oauth_access_grants,resource_owner_id,public.users,
+public.merchants,provider_merchant_id,public.merchants,
+public.oauth_access_tokens,resource_owner_id,public.users,
+public.sessions,active_impersonator_session_id,public.sessions,
+public.imports,account_id,public.accounts,
+public.tool_calls,provider_id,public.users,
+public.families,stripe_customer_id,public.users,

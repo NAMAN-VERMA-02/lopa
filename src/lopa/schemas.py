@@ -24,6 +24,7 @@ class Source:
     sha: str
     path: str
     license: str
+    split: str = "dev"  # dev: looked at while tuning the link rules; heldout: only run after tuning
 
     @property
     def url(self) -> str:
@@ -43,6 +44,15 @@ SOURCES = [
     Source("discourse", "discourse/discourse", "64ba4d20148d67e76f0164f70d61de892d797782", "db/structure.sql",
            "GPL-2.0"),
     Source("gitlab", "gitlabhq/gitlabhq", "d7b9a6176ab4e279465ba3ee09922cde2b74de47", "db/structure.sql", "MIT (ee/ excluded)"),
+    # Held out: chosen and pinned before the second version of the link rules was run on them.
+    Source("maybe", "maybe-finance/maybe", "77b5469832758d1cbee1a940f3012a1ae1c74cd3", "db/schema.rb", "AGPL-3.0", "heldout"),
+    Source("fat_free_crm", "fatfreecrm/fat_free_crm", "8c844a1a326c0b78e9709319c0082c231cf1e122", "db/schema.rb",
+           "MIT", "heldout"),
+    Source("osem", "openSUSE/osem", "d3d0971be3954ee0dbbcd79404df884dec0f5970", "db/schema.rb", "MIT", "heldout"),
+    Source("rubygems", "rubygems/rubygems.org", "957ce0e13c9fbea292cf812d1991808e54376b48", "db/schema.rb", "MIT", "heldout"),
+    Source("openstreetmap", "openstreetmap/openstreetmap-website", "7996d5b3c18425274bfd8150932390f01823417c",
+           "db/structure.sql", "GPL-2.0", "heldout"),
+    Source("codetriage", "codetriage/codetriage", "b1041cb92c9dba6f7fc07f15d1bd1b6a8f429d80", "db/schema.rb", "MIT", "heldout"),
 ]
 
 

@@ -140,10 +140,12 @@ def _name_findings(catalog: db.Catalog) -> list[detect.Finding]:
     return out
 
 
-def _reach(links: list[graph.Link], principal: str) -> int:
-    g = graph.Graph(links=links)
+def _reach(links: list[graph.Link], principal: str, catalog: db.Catalog) -> int:
+    """Tables with a chain of links to the person table(s)."""
     from .resolve import distances
-    return len(distances(g, principal)) - 1
+    g = graph.Graph(links=links)
+    also = [l.parent for l in graph.co_principals(g, catalog, principal)]
+    return len(distances(g, principal, also)) - 1 - len(set(also))
 
 
 def bench_links(args) -> dict:
@@ -174,9 +176,9 @@ def bench_links(args) -> dict:
         tp = len(inferred & declared)
         hidden = sorted(inferred - declared)
         declared_links = graph.declared_links(catalog)
-        reach_declared = _reach(declared_links, principal) if principal else 0
+        reach_declared = _reach(declared_links, principal, catalog) if principal else 0
         reach_all = _reach(declared_links + [l for l in inferred_links if (l.child, l.columns[0], l.parent) not in declared],
-                           principal) if principal else 0
+                           principal, catalog) if principal else 0
 
         audit = audit_dir / f"links_{src.name}.csv"
         labels = {}
@@ -193,7 +195,7 @@ def bench_links(args) -> dict:
                     w.writerow([child, col, parent, ""])
 
         app = {
-            "repo": src.repo, "commit": src.sha, "file": src.path, "sha256": digest, "license": src.license,
+            "split": src.split, "repo": src.repo, "commit": src.sha, "file": src.path, "sha256": digest, "license": src.license,
             "load": load, "parse": parse, "tables": len(catalog.tables),
             "columns": sum(len(t.columns) for t in catalog.tables.values()),
             "id_columns": len(id_cols),
@@ -215,9 +217,11 @@ def bench_links(args) -> dict:
         rows.append(src.name)
         print(f"{src.name:16} declared={len(declared):5} recall={app['recall_of_declared']} hidden={len(hidden):5} "
               f"poly={len(poly_warnings):4} reach {reach_declared}->{reach_all}")
-    total_declared = sum(a["declared_fks"] for a in per_app.values())
-    total_tp = sum(a["inferred_matching_declared"] for a in per_app.values())
-    result = {"apps": per_app, "pooled_recall_of_declared": round(total_tp / total_declared, 4) if total_declared else None,
+    def pooled(split):
+        apps = [a for a in per_app.values() if a["split"] == split]
+        d = sum(a["declared_fks"] for a in apps)
+        return round(sum(a["inferred_matching_declared"] for a in apps) / d, 4) if d else None
+    result = {"apps": per_app, "pooled_recall_of_declared": {"dev": pooled("dev"), "heldout": pooled("heldout")},
               "note": "Schemas only, no data: links are inferred from names, so value checks are not used here. "
                       "Inferred links that are not declared are unlabeled until bench/audit/*.csv is filled in by a person."}
     _write("links", result)
@@ -470,10 +474,12 @@ def summary() -> str:
                   "|---|---|---|---|---|---|---|---|"]
         for name, a in links_r["apps"].items():
             cov = a["id_columns_with_declared_fk"] / a["id_columns"] if a["id_columns"] else 0
-            lines.append(f"| {name} | {a['tables']} | {a['declared_fks']} | {cov:.0%} | {a['recall_of_declared']:.1%} | "
+            lines.append(f"| {name}{' (held out)' if a['split'] == 'heldout' else ''} | {a['tables']} | {a['declared_fks']} | {cov:.0%} | {a['recall_of_declared']:.1%} | "
                          f"{a['inferred_not_declared']} | {a['polymorphic_pairs']} | "
                          f"{a['tables_reaching_principal_declared_only']} -> {a['tables_reaching_principal_with_inferred']} |")
-        lines += ["", f"Pooled recall of declared keys: {links_r['pooled_recall_of_declared']:.1%}.", ""]
+        pr = links_r["pooled_recall_of_declared"]
+        lines += ["", f"Pooled recall of declared keys: {pr['dev']:.1%} on the 9 apps the rules were tuned on, "
+                      f"{pr['heldout']:.1%} on the 6 held-out apps.", ""]
     er = load("erasure")
     if er:
         lines += ["## Erasure strategies on the demo database", "",

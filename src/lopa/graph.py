@@ -112,6 +112,34 @@ def declared_links(catalog: Catalog) -> list[Link]:
     ]
 
 
+def _target_for(catalog: Catalog, table: Table, stem: str, principal: str | None) -> tuple[Table | None, str]:
+    """The table a `<stem>_id` column most likely points at, and how it was chosen.
+
+    Tried in order: a table named after the stem or its tail (`in_reply_to_account`
+    -> accounts); the same name with the child's prefix (`spree_orders.user_id` ->
+    spree_users, Rails engines do this); a self reference; a person.
+    """
+    schema = table.name.split(".", 1)[0]
+    tokens = stem.split("_")
+    for i in range(len(tokens)):
+        found = _find_table(catalog, _plural_forms("_".join(tokens[i:])), schema)
+        if found:
+            return found, "table name"
+    child_tokens = table.short.split(".")[-1].split("_")
+    forms = _plural_forms(stem) + _plural_forms(tokens[-1])
+    for i in range(min(3, len(child_tokens) - 1), 0, -1):
+        prefix = "_".join(child_tokens[:i])
+        found = _find_table(catalog, [f"{prefix}_{f}" for f in forms], schema)
+        if found and found.name != table.name:
+            return found, f"table name with prefix {prefix}_"
+    if stem in SELF_REFERENCES:
+        return table, "self reference"
+    if principal and (stem in PERSON_ALIASES or tokens[-1] in PERSON_ALIASES or stem.endswith("_by")
+                      or (len(tokens[-1]) > 4 and tokens[-1].endswith(("er", "or")))):
+        return catalog.tables[principal], "person alias"
+    return None, ""
+
+
 def name_links(catalog: Catalog, principal: str | None, skip: set[tuple[str, tuple[str, ...]]]) -> list[Link]:
     """Links guessed from column names: `<thing>_id` -> table `things`."""
     links: list[Link] = []
@@ -119,7 +147,7 @@ def name_links(catalog: Catalog, principal: str | None, skip: set[tuple[str, tup
         schema = table.name.split(".", 1)[0]
         cols = table.columns
         for col in cols.values():
-            if (table.name, (col.name,)) in skip or col.name in table.primary_key:
+            if (table.name, (col.name,)) in skip or col.name == "id":
                 continue
             m = _ID_SUFFIX.match(col.name)
             if not m or not col.type.startswith(_INTEGERISH):
@@ -130,16 +158,7 @@ def name_links(catalog: Catalog, principal: str | None, skip: set[tuple[str, tup
             type_col = f"{stem}_type"
             if type_col in cols:
                 continue  # polymorphic pair, handled separately
-            tokens = stem.split("_")
-            target, via = None, "table name"
-            for i in range(len(tokens)):
-                target = _find_table(catalog, _plural_forms("_".join(tokens[i:])), schema)
-                if target:
-                    break
-            if target is None and stem in SELF_REFERENCES:
-                target, via = table, "self reference"
-            if target is None and principal and (stem in PERSON_ALIASES or tokens[-1] in PERSON_ALIASES):
-                target, via = catalog.tables[principal], "person alias"
+            target, via = _target_for(catalog, table, stem, principal)
             if target is None:
                 continue
             key = _single_key(target)
@@ -217,10 +236,25 @@ def guess_principal(catalog: Catalog, contact_tables: set[str]) -> str | None:
             score += 3
         if name in contact_tables:
             score += 3
+        if any(c in table.columns for c in ("encrypted_password", "password_digest", "password_hash", "crypted_password")):
+            score += 2  # the table people log in with
         score += min(refs.get(name, 0), 20) / 10
         if score > best_score:
             best, best_score = name, score
     return best if best_score >= 3 else None
+
+
+PERSON_PARENTS = {"accounts", "profiles", "people", "persons", "members", "customers", "user_profiles"}
+
+
+def co_principals(g: "Graph", catalog: Catalog, principal: str) -> list[Link]:
+    """Links from the person table to another table that is the same person.
+
+    Mastodon keeps the login in `users` and the public identity in `accounts`
+    (users.account_id -> accounts). Everything people post points at accounts,
+    so the account row has to count as the person too."""
+    return [l for l in g.outgoing(principal)
+            if catalog.tables[l.parent].short.split(".")[-1] in PERSON_PARENTS and l.parent != principal]
 
 
 def build(

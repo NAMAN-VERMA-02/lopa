@@ -1,4 +1,5 @@
 import os
+import subprocess
 import tempfile
 
 import psycopg
@@ -15,7 +16,14 @@ def pg_admin():
         yield dsn
         return
     base = os.environ.get("LOPA_TEST_PGDATA") or os.path.join(tempfile.gettempdir(), "lopa-test-pg")
-    server = demo.start_server(base)
+    # pgserver gives pg_ctl 10 seconds; a loaded laptop can miss that, so retry.
+    for attempt in range(3):
+        try:
+            server = demo.start_server(base)
+            break
+        except subprocess.TimeoutExpired:
+            if attempt == 2:
+                raise
     yield server.get_uri()
 
 

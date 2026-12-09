@@ -106,33 +106,50 @@ def snapshot(findings: list[Finding], graph: Graph) -> dict:
     }
 
 
+def _parent_match(parent: Table, alias: str, keys: list[tuple]) -> tuple[sql.Composable, list]:
+    """WHERE clause picking `keys` (text tuples) out of the parent table."""
+    pk = parent.primary_key or tuple(parent.columns)
+    if len(pk) == 1 and parent.primary_key:
+        return (sql.SQL("{a}.{c} = ANY(%s::{t}[])").format(a=sql.Identifier(alias), c=sql.Identifier(pk[0]),
+                                                           t=sql.SQL(parent.columns[pk[0]].type)), [[k[0] for k in keys]])
+    cols = sql.SQL(", ").join(sql.SQL("{a}.{c}::text").format(a=sql.Identifier(alias), c=sql.Identifier(c)) for c in pk)
+    arrays = sql.SQL(", ").join(sql.SQL("%s::text[]") for _ in pk)
+    return (sql.SQL("({cols}) IN (SELECT * FROM unnest({a}))").format(cols=cols, a=arrays),
+            [[k[i] for k in keys] for i in range(len(pk))])
+
+
 def _referenced_from_outside(conn, catalog: Catalog, graph: Graph, table: str,
                              keys: set[tuple], keep_out: dict[str, set[tuple]]) -> dict[tuple, list[str]]:
-    """Rows in `keys` that some row *not being deleted* points at, with the link that does it."""
+    """Rows in `keys` that some row *not being deleted* points at, with the link that does it.
+
+    Every incoming link counts: single-column, composite, and links to a unique
+    column rather than the primary key. Any of them can carry ON DELETE CASCADE
+    into someone else's rows, so none may be skipped."""
     hits: dict[tuple, list[str]] = {}
     parent = catalog.tables[table]
+    ppk = parent.primary_key or tuple(parent.columns)
     for link in graph.incoming(table):
-        if len(link.columns) != 1 or len(link.parent_columns) != 1:
-            continue
-        pcol = link.parent_columns[0]
-        if parent.primary_key != (pcol,):
-            continue  # links to a non-key column are not followed for safety checks
         child = catalog.tables[link.child]
         ckc = child.primary_key or tuple(child.columns)
-        col_type = child.columns[link.columns[0]].type
-        where = sql.SQL("{c} = ANY(%s::{t}[])").format(c=sql.Identifier(link.columns[0]), t=sql.SQL(col_type))
-        params: list = [[k[0] for k in keys]]
+        on = sql.SQL(" AND ").join(
+            sql.SQL("c.{cc} = p.{pc}").format(cc=sql.Identifier(cc), pc=sql.Identifier(pc))
+            for cc, pc in zip(link.columns, link.parent_columns))
+        where, params = _parent_match(parent, "p", list(keys))
         if link.type_column:
-            where = sql.SQL("{w} AND {tc} = ANY(%s)").format(w=where, tc=sql.Identifier(link.type_column))
+            where = sql.SQL("{w} AND c.{tc} = ANY(%s)").format(w=where, tc=sql.Identifier(link.type_column))
             params.append(list(link.type_values))
-        q = sql.SQL("SELECT {k}, {c}::text FROM {t} WHERE {w}").format(
-            k=sql.SQL(", ").join(sql.SQL("{c}::text").format(c=sql.Identifier(c)) for c in ckc),
-            c=sql.Identifier(link.columns[0]), t=ident(child.name), w=where)
+        q = sql.SQL("SELECT {pk}, {ck} FROM {child} c JOIN {parent} p ON {on} WHERE {w}").format(
+            pk=sql.SQL(", ").join(sql.SQL("p.{c}::text").format(c=sql.Identifier(c)) for c in ppk),
+            ck=sql.SQL(", ").join(sql.SQL("c.{c}::text").format(c=sql.Identifier(c)) for c in ckc),
+            child=ident(child.name), parent=ident(parent.name), on=on, w=where)
         going = keep_out.get(child.name, set())
+        n = len(ppk)
         for row in conn.execute(q, params).fetchall():
-            ckey, pval = tuple(row[:-1]), row[-1]
+            pkey, ckey = tuple(row[:n]), tuple(row[n:])
+            if child.name == table and ckey == pkey:
+                continue  # a row pointing at itself
             if ckey not in going:
-                hits.setdefault((pval,), []).append(f"{child.short}.{link.columns[0]}")
+                hits.setdefault(pkey, []).append(f"{child.short}.{'+'.join(link.columns)}")
     return hits
 
 
@@ -182,8 +199,7 @@ def build(
     while changed:
         changed = False
         for table, keys in list(to_delete.items()):
-            t = catalog.tables[table]
-            if len(t.primary_key) != 1 or not keys:
+            if not keys:
                 continue
             blocked = _referenced_from_outside(conn, catalog, graph, table, keys, to_delete)
             for k, via in blocked.items():

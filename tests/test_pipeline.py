@@ -151,3 +151,36 @@ def test_cli_round_trip(shop, tmp_path, capsys, monkeypatch):
     capsys.readouterr()
     assert cli.main(["verify", shop, "--email", email, "--today", TODAY.isoformat()]) == 0
     assert "kept by law" in capsys.readouterr().out
+
+
+def test_composite_cascade_never_deletes_someone_elses_row(fresh_db):
+    """A comment by user 2 hangs off user 1's project through a composite key
+    with ON DELETE CASCADE. Erasing user 1 must keep the project as a
+    tombstone, or the cascade would delete user 2's comment."""
+    with psycopg.connect(fresh_db) as c:
+        c.execute("""
+            CREATE TABLE users (id bigint PRIMARY KEY, email text NOT NULL UNIQUE, full_name text NOT NULL);
+            CREATE TABLE projects (owner_id bigint NOT NULL REFERENCES users(id), slug text NOT NULL,
+                                   title text, created_at timestamptz NOT NULL DEFAULT now(),
+                                   PRIMARY KEY (owner_id, slug));
+            CREATE TABLE comments (id bigint PRIMARY KEY, author_id bigint NOT NULL REFERENCES users(id),
+                                   project_owner bigint NOT NULL, project_slug text NOT NULL, body text NOT NULL,
+                                   created_at timestamptz NOT NULL DEFAULT now(),
+                                   FOREIGN KEY (project_owner, project_slug) REFERENCES projects ON DELETE CASCADE);
+            INSERT INTO users VALUES (1, 'asha.rao@example.in', 'Asha Rao'), (2, 'vikram.s@example.in', 'Vikram S');
+            INSERT INTO projects (owner_id, slug, title) VALUES (1, 'garden', 'Terrace garden');
+            INSERT INTO comments (id, author_id, project_owner, project_slug, body) VALUES (10, 2, 1, 'garden', 'Lovely!');
+        """)
+    rules = policy.Rules.load()
+    c_ = execute.Context(rules=rules, key=b"k" * 32, today=TODAY,
+                         tables={"projects": {"class": "user_content"}, "comments": {"class": "user_content"}})
+    subject = Subject(email="asha.rao@example.in")
+    with db.connect(fresh_db) as conn:
+        a = analyze(conn, Config())
+        p, _ = execute.make_plan(conn, a.catalog, a.findings, a.graph, subject, c_)
+    projects = [d for d in p.decisions if d.table == "public.projects"]
+    assert projects and projects[0].action == "scrub", "the project must become a tombstone"
+    execute.apply(fresh_db, p.to_dict(), subject, c_)
+    with psycopg.connect(fresh_db) as c:
+        assert c.execute("SELECT body FROM comments WHERE id = 10").fetchone() == ("Lovely!",)
+        assert c.execute("SELECT count(*) FROM projects").fetchone()[0] == 1

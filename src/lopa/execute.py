@@ -178,6 +178,10 @@ def allowed_residue(decisions: list[Decision], catalog: Catalog) -> dict[tuple[s
 # ---------- execution ---------------------------------------------------------
 
 def _key_match(table, key_columns: list[str]) -> sql.Composable:
+    if len(key_columns) == 1 and table.primary_key == tuple(key_columns):
+        # Typed comparison so the primary-key index is used.
+        c = key_columns[0]
+        return sql.SQL("{c} = ANY(%s::{t}[])").format(c=sql.Identifier(c), t=sql.SQL(table.columns[c].type))
     kt = sql.SQL(", ").join(sql.SQL("{c}::text").format(c=sql.Identifier(c)) for c in key_columns)
     arrays = sql.SQL(", ").join(sql.SQL("%s::text[]") for _ in key_columns)
     return sql.SQL("({kt}) IN (SELECT * FROM unnest({a}))").format(kt=kt, a=arrays)

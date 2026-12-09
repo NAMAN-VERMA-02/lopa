@@ -1,0 +1,174 @@
+# Retention rules that can override a DPDP erasure request in India.
+#
+# NOT LEGAL ADVICE. These rules are a starting point written by an engineer from
+# the cited texts. `verified: true` means the provision was read in the source
+# linked below on the date given; `verified: false` means it comes from a
+# secondary source and must be checked by counsel before you rely on it.
+# Nobody has reviewed this file as a lawyer yet (`reviewed_by` is empty).
+
+version: 1
+jurisdiction: IN
+retrieved: 2026-12-09
+reviewed_by: ""
+
+# What kind of record a table holds. lopa guesses a class from the table name
+# (see `name_hints`); set it per table in lopa.yaml to override.
+record_classes:
+  account_profile:
+    description: The person's account, profile and saved addresses.
+    name_hints: [users, user, accounts, account, profiles, profile, customers, customer, members, addresses, address, user_profiles]
+  auth_session:
+    description: Sessions, tokens, devices and other login state.
+    name_hints: [sessions, session, tokens, devices, refresh_tokens, oauth_tokens, identities]
+  kyc_record:
+    description: Identity documents and KYC verification results.
+    name_hints: [kyc, kyc_records, kyc_documents, documents, verifications, identity_documents]
+  transaction:
+    description: Orders and other records of a sale or service.
+    name_hints: [orders, order_items, transactions, refunds, returns, carts, bookings, subscriptions_billing]
+  payment_record:
+    description: Payments, payouts and settlement records.
+    name_hints: [payments, payouts, settlements, payment_attempts, upi_transactions]
+  tax_invoice:
+    description: Tax invoices, credit notes and other GST documents.
+    name_hints: [invoices, invoice, credit_notes, debit_notes, bills, gst_invoices]
+  processing_log:
+    description: Logs of processing, access and traffic.
+    name_hints: [audit_log, audit_logs, activity_log, activity_logs, access_logs, login_history, events, request_logs]
+  user_content:
+    description: Things the person wrote or uploaded.
+    name_hints: [reviews, review_replies, comments, posts, statuses, messages, replies, media_attachments, uploads]
+  support_record:
+    description: Support tickets and complaint records.
+    name_hints: [support_tickets, tickets, complaints, conversations, grievances]
+  engagement:
+    description: Follows, wishlists, referrals, likes and similar.
+    name_hints: [follows, wishlists, referrals, likes, favourites, favorites, bookmarks, notifications]
+  business_record:
+    description: Records about a business (a seller, its catalogue). May hold a proprietor's personal data.
+    name_hints: [sellers, merchants, vendors, products, stores, shops]
+
+obligations:
+  - id: dpdp-s12-3
+    law: Digital Personal Data Protection Act, 2023
+    provision: section 12(3)
+    summary: >
+      On a request, erase the personal data unless keeping it is necessary for the
+      specified purpose or for compliance with any law in force.
+    effect: erase
+    applies_to: all
+    source: https://www.meity.gov.in/static/uploads/2024/06/2bf1f0e9f04e6fb4f8fef35e82c42aa5.pdf
+    verified: true
+
+  - id: dpdp-rule-8-3
+    law: Digital Personal Data Protection Rules, 2025
+    provision: rule 8(3)
+    summary: >
+      Keep personal data, associated traffic data and logs of each processing for at
+      least one year from the date of processing, even if the account is deleted
+      (Illustration, Case 1: order details and payment/delivery logs of an e-book sale).
+    effect: retain
+    period: P1Y
+    from: row_date
+    keep: all
+    # The rule's reach is debated. "narrow" applies it to logs and transaction
+    # records, following the illustration; "broad" applies it to every class.
+    applies_to: [processing_log, transaction, payment_record, tax_invoice]
+    applies_to_broad: all
+    source: https://www.dpdpa.in/dpdpa_rules_2025/Rule_8.htm
+    verified: true
+    note: Read on an unofficial mirror of the Gazette text; cross-check with the Gazette of India copy.
+
+  - id: cert-in-2022-logs
+    law: CERT-In Directions under section 70B(6) of the IT Act, 2000 (28 April 2022)
+    provision: direction (iv)
+    summary: Keep logs of all ICT systems securely for a rolling 180 days, within India.
+    effect: retain
+    period: P180D
+    from: row_date
+    keep: all
+    applies_to: [processing_log]
+    source: https://www.cert-in.org.in/PDF/CERT-In_Directions_70B_28.04.2022.pdf
+    verified: true
+
+  - id: cgst-s36
+    law: Central Goods and Services Tax Act, 2017
+    provision: section 36
+    summary: >
+      Keep accounts and records until 72 months from the due date of the annual
+      return for the year they belong to.
+    effect: retain
+    period: P72M
+    from: gst_annual_return_due
+    # Particulars a tax invoice must carry about the recipient (CGST Rules, rule 46):
+    # name, address and GSTIN; contact details are not among them.
+    keep: [identity, location, tax_id]
+    applies_to: [tax_invoice]
+    when: {gst_registered: true}
+    source: https://taxinformation.cbic.gov.in/content/html/tax_repository/gst/acts/2017_CGST_act/active/chapter8/section36_v1.00.html
+    verified: true
+    note: The list of fields to keep is taken from CGST Rules rule 46 from memory, not yet re-read (verified applies to the period only).
+
+  - id: companies-act-s128-5
+    law: Companies Act, 2013
+    provision: section 128(5)
+    summary: Keep books of account and vouchers for at least eight financial years.
+    effect: retain
+    period: P8Y
+    from: fy_end
+    keep: [identity, location, tax_id, financial]
+    applies_to: [tax_invoice, transaction, payment_record]
+    when: {entity: company}
+    source: https://www.mca.gov.in/Ministry/pdf/CompaniesAct2013.pdf
+    verified: false
+
+  - id: rbi-kyc-md-s46
+    law: RBI Master Direction - Know Your Customer (KYC) Direction, 2016
+    provision: section 46
+    summary: >
+      Keep customer identification records for at least five years after the business
+      relationship ends, and transaction records for five years from the transaction.
+    effect: retain
+    period: P5Y
+    from: relationship_end
+    keep: [identity, government_id, location, contact]
+    applies_to: [kyc_record]
+    when: {regulator: rbi}
+    source: https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=11566
+    verified: false
+
+  - id: rbi-kyc-md-s46-transactions
+    law: RBI Master Direction - Know Your Customer (KYC) Direction, 2016
+    provision: section 46
+    summary: Keep records of transactions for at least five years from the date of the transaction.
+    effect: retain
+    period: P5Y
+    from: row_date
+    keep: all
+    applies_to: [payment_record, transaction]
+    when: {regulator: rbi}
+    source: https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=11566
+    verified: false
+
+  - id: pmla-s12
+    law: Prevention of Money-laundering Act, 2002
+    provision: section 12(1)
+    summary: >
+      Reporting entities keep transaction records for five years from the transaction
+      and identity records for five years after the relationship ends.
+    effect: retain
+    period: P5Y
+    from: relationship_end
+    keep: [identity, government_id, location, contact]
+    applies_to: [kyc_record]
+    when: {regulator: pmla}
+    source: https://www.indiacode.nic.in/handle/123456789/2036
+    verified: false
+
+# What happens when no obligation keeps a row.
+defaults:
+  # Rows whose table has no record class: "review" puts them in front of a person
+  # instead of deleting them. Set to "erase" once every table is classified.
+  unclassified: review
+  # Records about a business are reviewed, not erased automatically.
+  business_record: review

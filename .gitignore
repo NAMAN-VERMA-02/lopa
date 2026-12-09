@@ -8,3 +8,6 @@ plan*.json
 lopa-ledger*
 bench/out/
 bench/cache/
+.impeccable/questions/
+.impeccable/mocks/
+.impeccable/review/

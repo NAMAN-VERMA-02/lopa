@@ -38,6 +38,9 @@ lopa serve postgres://user@host/db                       # the dashboard
 
 ## How it works
 
+![lopa pipeline drawn as a night city: Scan → Link graph → Resolve → Decide → Plan → Erase → Receipt](docs/pipeline.svg)
+
+
 ```
  scan ──> link graph ──> resolve ──> decide ──> plan ──> erase (one SERIALIZABLE transaction) ──> receipt
   │          │              │           │         │         │

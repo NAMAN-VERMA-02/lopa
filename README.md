@@ -38,7 +38,7 @@ lopa serve postgres://user@host/db                       # the dashboard
 
 ## How it works
 
-![lopa pipeline drawn as a night city: Scan → Link graph → Resolve → Decide → Plan → Erase → Receipt](docs/pipeline.svg)
+![lopa pipeline drawn as a metro map: Scan → Link graph → Resolve → Decide → Plan → Erase → Receipt](docs/pipeline.svg)
 
 
 ```
